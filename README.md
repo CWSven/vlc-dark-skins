@@ -111,11 +111,11 @@ VLC's own dialogs (Preferences, Open Media and the menus) keep VLC's standard lo
 
 ## Seasonal skins
 
-24 extra seasonal and holiday skins, two for each month, named `S01` to `S24` in calendar order. While nothing is playing, each one shows its own emblem in the middle of the player, like a snowflake, heart, shamrock, pumpkin or tree. Install them the same way as the others. They sit after the 50 colour skins in VLC's skin list.
+24 extra seasonal and holiday skins, two for each month, named `S01` to `S24` in calendar order. While nothing is playing, each one fills the player with an illustrated scene, like reindeer pulling a sleigh past snowy Christmas trees, a turkey among autumn trees, jack-o'-lanterns under a full moon or fireworks over a city. A strip of the scene also runs along the title bar. The scenes are drawn in `source/scenes.py`. Install them the same way as the others. They sit after the 50 colour skins in VLC's skin list.
 
 ![Seasonal skins](Seasonal%20Cheat%20Sheet.png)
 
-| # | File | Month | Emblem |
+| # | File | Month | Symbol |
 |---|------|-------|--------|
 | S01 | `S01 Winter Frost.vlt` | Jan | snowflake |
 | S02 | `S02 New Year Midnight.vlt` | Jan | burst |

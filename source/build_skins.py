@@ -393,6 +393,13 @@ class Skin:
         p = self.p
         tb = vgrad(W, TB, mix(p["bg1"], "#ffffff", 0.02), p["bg2"])
         ImageDraw.Draw(tb).line([(0, TB - 1), (W, TB - 1)], fill=rgb(p["line"]))
+        if p.get("emblem"):                     # seasonal: the scene, plus a strip of it in the title bar
+            from scenes import scene
+            sc = scene(p["name"])
+            self.add("scene", sc.resize((W, H - TB - CP), Image.LANCZOS))
+            strip = sc.crop((0, sc.height - 64, sc.width, sc.height - 4)).resize((W, TB), Image.LANCZOS)
+            tb = Image.blend(tb.convert("RGB"), strip.convert("RGB").point(lambda v: int(v * 0.42)), 0.7).convert("RGBA")
+            ImageDraw.Draw(tb).line([(0, TB - 1), (W, TB - 1)], fill=rgb(p["line"]))
         self.add("titlebar", tb)
         self.add("videobg", Image.new("RGBA", (W, H - TB - CP), rgb(p["bg0"])))
         pn = vgrad(W, CP, p["bg1"], p["bg2"])
@@ -551,9 +558,12 @@ class Skin:
         vh = H - TB - CP
         a('<Panel id="m.body" x="0" y="%d" width="%d" height="%d" rightbottom="rightbottom">' % (TB, W, vh))
         a('<Image id="m.vbg" image="videobg" resize="scale" action="move" action2="vlc.fullscreen()" rightbottom="rightbottom"/>')
-        a('<Panel id="m.logo" x="%d" y="%d" width="120" height="120" xkeepratio="true" ykeepratio="true">' % ((W - 120) // 2, (vh - 120) // 2))
-        a('<Image id="m.logoimg" image="logo" action="move" visible="not vlc.hasVout"/>')
-        a('</Panel>')
+        if self.p.get("emblem"):
+            a('<Image id="m.scene" image="scene" resize="scale" action="move" action2="vlc.fullscreen()" rightbottom="rightbottom" visible="not vlc.hasVout"/>')
+        else:
+            a('<Panel id="m.logo" x="%d" y="%d" width="120" height="120" xkeepratio="true" ykeepratio="true">' % ((W - 120) // 2, (vh - 120) // 2))
+            a('<Image id="m.logoimg" image="logo" action="move" visible="not vlc.hasVout"/>')
+            a('</Panel>')
         a('<Video id="m.video" x="0" y="0" width="%d" height="%d" autoresize="false" rightbottom="rightbottom" visible="vlc.hasVout"/>' % (W - EDGE, vh))
         a('<Image id="m.bodyE" x="%d" y="0" height="%d" image="edgev" resize="scale" action="resizeE" lefttop="righttop" rightbottom="rightbottom"/>' % (W - EDGE, vh))
         a('</Panel>')

@@ -37,7 +37,7 @@ for i, p in enumerate(sea):
     x = gap + (i % SC) * (tw + gap); y = 70 + (i // SC) * (th + lab + gap)
     sheet.paste(im, (x, y + lab)); d.text((x, y + 4), "%s.vlt  (%s)" % (p["file"], p["month"]), font=font(19), fill=p["acc"])
 sheet.save(os.path.join(ROOT, "Seasonal Cheat Sheet.png"), optimize=True)
-stable = "| # | File | Month | Emblem |\n|---|------|-------|--------|\n" + "\n".join(
+stable = "| # | File | Month | Symbol |\n|---|------|-------|--------|\n" + "\n".join(
     "| %s | `%s.vlt` | %s | %s |" % (p["num"], p["file"], p["month"], p["emblem"]) for p in sea)
 s2 = open(rd, encoding="utf-8").read()
 s2 = re.sub(r"\| # \| File \| Month \|.*?(?=\n\n)", stable, s2, flags=re.S)
