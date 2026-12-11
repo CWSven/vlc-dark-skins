@@ -592,7 +592,12 @@ class Skin:
             else:
                 a('<Image id="%s.tbbg" image="titlebar" resize="scale" action="move" rightbottom="righttop"/>' % pre)
             a('<Button id="%s.menu" x="6" y="4" up="sysmenu.up" over="sysmenu.over" down="sysmenu.down" action="mainmenu.show()" tooltiptext="Menu"/>' % pre)
-            a('<Text id="%s.title" x="42" y="8" width="%d" text="%s" font="title" color="%s" alignment="center" scrolling="none" rightbottom="righttop"/>' % (pre, w - 180, title, p["dim"]))
+            # a narrow, centred title: skin text swallows mouse clicks, so a full-width
+            # title left almost nothing of the title bar to drag the window by
+            tw = 240
+            a('<Panel id="%s.titlep" x="%d" y="8" width="%d" height="16" xkeepratio="true">' % (pre, (w - tw) // 2, tw))
+            a('<Text id="%s.title" x="0" y="0" width="%d" text="%s" font="title" color="%s" alignment="center" scrolling="none"/>' % (pre, tw, title, p["dim"]))
+            a('</Panel>')
             if main:
                 a('<Checkbox id="%s.ontop" x="%d" y="4" state="vlc.isOnTop" up1="syspin.up" over1="syspin.over" down1="syspin.down" up2="syspin1.up" over2="syspin1.over" down2="syspin1.down" action1="vlc.onTop()" action2="vlc.onTop()" tooltiptext1="Keep on Top" tooltiptext2="Stop Keeping on Top" %s/>' % (pre, w - 129, R))
                 a('<Button id="%s.min" x="%d" y="4" up="sysmin.up" over="sysmin.over" down="sysmin.down" action="vlc.minimize()" tooltiptext="Minimize" %s/>' % (pre, w - 98, R))
