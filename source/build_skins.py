@@ -239,6 +239,9 @@ def glyph(name, size=16):
     elif name == "unmax":
         rrect(3.5, 6, 10, 12.5, 1.0, fill=False, w=1.3)
         line([(6, 4), (11, 4), (12.5, 5.5), (12.5, 10)], 1.3)
+    elif name == "pin":
+        d.polygon(P([(5.5, 2.5), (10.5, 2.5), (9.6, 4), (9.6, 8), (12, 10), (4, 10), (6.4, 8), (6.4, 4)]), fill=255)
+        line([(8, 10), (8, 14)], 1.3)
     elif name == "close":
         line([(4.5, 4.5), (11.5, 11.5)], 1.4); line([(11.5, 4.5), (4.5, 11.5)], 1.4)
     elif name == "add":
@@ -294,7 +297,7 @@ class Skin:
             im.alpha_composite(colorize(mask, col))
             self.add("%s.%s" % (bid, state), im)
 
-    def sysbtn(self, bid, icon, danger=False):
+    def sysbtn(self, bid, icon, danger=False, active=False):
         p = self.p; w, h = 30, 22
         mask = place(glyph(icon), w, h, 14)
         for state in ("up", "over", "down"):
@@ -302,7 +305,7 @@ class Skin:
             if state != "up":
                 c = "#e5484d" if danger else p["acc"]
                 ImageDraw.Draw(im).rounded_rectangle([1, 1, w - 2, h - 2], radius=5, fill=rgb(c, 210 if danger else (40 if state == "over" else 70)))
-            col = "#ffffff" if (danger and state != "up") else (p["dim"] if state == "up" else p["acc"])
+            col = "#ffffff" if (danger and state != "up") else (p["dim"] if (state == "up" and not active) else p["acc"])
             im.alpha_composite(colorize(mask, col))
             self.add("%s.%s" % (bid, state), im)
 
@@ -442,8 +445,9 @@ class Skin:
         self.btn("playlist0", "playlist"); self.btn("playlist1", "playlist", active=True)
         self.btn("loop1", "loop", active=True); self.btn("loopone", "loopone", active=True)
         self.btn("random1", "random", active=True); self.btn("mute1", "mute", active=True)
-        for b in ("menu", "min", "max", "unmax"):
+        for b in ("menu", "min", "max", "unmax", "pin"):
             self.sysbtn("sys" + b, b)
+        self.sysbtn("syspin1", "pin", active=True)
         self.sysbtn("sysclose", "close", danger=True)
         self.fillstrip("seek", SW, self.under(CP, 8, SW, 14))
         self.fillstrip("fseek", FSW, self.under(86, 14, FSW, 14))
@@ -512,8 +516,9 @@ class Skin:
             else:
                 a('<Image id="%s.tbbg" image="titlebar" resize="scale" action="move" rightbottom="righttop"/>' % pre)
             a('<Button id="%s.menu" x="6" y="4" up="sysmenu.up" over="sysmenu.over" down="sysmenu.down" action="dialogs.popup()" tooltiptext="VLC Menu"/>' % pre)
-            a('<Text id="%s.title" x="42" y="8" width="%d" text="%s" font="title" color="%s" alignment="center" scrolling="none" rightbottom="righttop"/>' % (pre, w - 150, title, p["dim"]))
+            a('<Text id="%s.title" x="42" y="8" width="%d" text="%s" font="title" color="%s" alignment="center" scrolling="none" rightbottom="righttop"/>' % (pre, w - 180, title, p["dim"]))
             if main:
+                a('<Checkbox id="%s.ontop" x="%d" y="4" state="vlc.isOnTop" up1="syspin.up" over1="syspin.over" down1="syspin.down" up2="syspin1.up" over2="syspin1.over" down2="syspin1.down" action1="vlc.onTop()" action2="vlc.onTop()" tooltiptext1="Keep on Top" tooltiptext2="Stop Keeping on Top" %s/>' % (pre, w - 129, R))
                 a('<Button id="%s.min" x="%d" y="4" up="sysmin.up" over="sysmin.over" down="sysmin.down" action="vlc.minimize()" tooltiptext="Minimize" %s/>' % (pre, w - 98, R))
                 a('<Button id="%s.max" x="%d" y="4" up="sysmax.up" over="sysmax.over" down="sysmax.down" action="%s.maximize()" tooltiptext="Maximize" visible="not %s.isMaximized()" %s/>' % (pre, w - 67, win, win, R))
                 a('<Button id="%s.unmax" x="%d" y="4" up="sysunmax.up" over="sysunmax.over" down="sysunmax.down" action="%s.unmaximize()" tooltiptext="Restore" visible="%s.isMaximized()" %s/>' % (pre, w - 67, win, win, R))
