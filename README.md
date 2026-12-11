@@ -44,7 +44,7 @@ If VLC ever gets stuck in a skin, start it once with `vlc -I qt` and change the 
 
 ## What's in each skin
 
-- **Title bar:** **≡** opens VLC's menu (Interface → Preferences, Effects and Filters, skins; Playlist; Open Media; and Audio, Video and Subtitle while something plays). On the right are a keep-on-top pin, minimize, maximize and quit. Double-click the title bar to maximize.
+- **Title bar:** **≡** opens the menu: Open Media; Change Skin, Preferences and Playlist; Play, Pause, Stop, Previous, Next and Fullscreen; then the full VLC menu (Help, Audio, Video, Subtitle, Effects) and Quit. On the right are a keep-on-top pin, minimize, maximize and quit. Double-click the title bar to maximize.
 - **Video** plays in the main window. Double-click it to go fullscreen.
 - **Seek bar** with elapsed and total time.
 - **Controls:** Play/Pause, Previous, Stop, Next | Loop (all → one → off), Shuffle, Playlist, Open Media | Fullscreen | Mute and Volume.

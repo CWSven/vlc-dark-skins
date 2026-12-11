@@ -99,6 +99,24 @@ def seasonal():
 
 COLS = 5   # cheat sheet columns
 
+MENU = [                                   # only actions VLC 3's skin engine supports
+    ("Open Media...", "dialogs.file()"),
+    ("-", ""),
+    ("Change Skin...", "dialogs.changeSkin()"),
+    ("Preferences...", "dialogs.prefs()"),
+    ("Playlist", "plwin.show()"),
+    ("-", ""),
+    ("Play", "vlc.play()"),
+    ("Pause", "vlc.pause()"),
+    ("Stop", "vlc.stop()"),
+    ("Previous", "playlist.previous()"),
+    ("Next", "playlist.next()"),
+    ("Fullscreen", "vlc.fullscreen()"),
+    ("-", ""),
+    ("Full VLC Menu (Help, Audio, Video...)", "dialogs.popup()"),
+    ("Quit", "vlc.quit()"),
+]
+
 
 def ordered():
     """Skins in cheat-sheet reading order, numbered.
@@ -573,7 +591,7 @@ class Skin:
                 a('<Image id="%s.tbbgm" image="titlebar" resize="scale" action="move" action2="%s.unmaximize()" rightbottom="righttop" visible="%s.isMaximized()"/>' % (pre, win, win))
             else:
                 a('<Image id="%s.tbbg" image="titlebar" resize="scale" action="move" rightbottom="righttop"/>' % pre)
-            a('<Button id="%s.menu" x="6" y="4" up="sysmenu.up" over="sysmenu.over" down="sysmenu.down" action="dialogs.popup()" tooltiptext="VLC Menu"/>' % pre)
+            a('<Button id="%s.menu" x="6" y="4" up="sysmenu.up" over="sysmenu.over" down="sysmenu.down" action="mainmenu.show()" tooltiptext="Menu"/>' % pre)
             a('<Text id="%s.title" x="42" y="8" width="%d" text="%s" font="title" color="%s" alignment="center" scrolling="none" rightbottom="righttop"/>' % (pre, w - 180, title, p["dim"]))
             if main:
                 a('<Checkbox id="%s.ontop" x="%d" y="4" state="vlc.isOnTop" up1="syspin.up" over1="syspin.over" down1="syspin.down" up2="syspin1.up" over2="syspin1.over" down2="syspin1.down" action1="vlc.onTop()" action2="vlc.onTop()" tooltiptext1="Keep on Top" tooltiptext2="Stop Keeping on Top" %s/>' % (pre, w - 129, R))
@@ -587,6 +605,11 @@ class Skin:
             a('</Panel>')
 
         # ---- main window
+        # the ≡ menu: our own order instead of VLC's fixed one
+        a('<PopupMenu id="mainmenu">')
+        for label, act in MENU:
+            a('  <MenuSeparator/>' if label == "-" else '  <MenuItem label="%s" action="%s"/>' % (label, act))
+        a('</PopupMenu>')
         a('<Window id="main" position="Center">')
         a('<Layout id="mainlayout" width="%d" height="%d" minwidth="520" maxwidth="99999" minheight="%d" maxheight="99999">' % (W, H, TB + CP + 60))
         titlebar("m", W, "main", "$N", True)
