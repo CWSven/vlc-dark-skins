@@ -500,16 +500,21 @@ class Skin:
         b("stop", 94, "stop", "vlc.stop()", "Stop")
         b("next", 128, "next", "playlist.next()", "Next")
         a('<Image id="%s.sep1" x="167" y="%d" image="sep"/>' % (pre, y + 5))
+        # middle group: loop, shuffle, playlist, open; then fullscreen on its own
+        xs = iter(range(174, 400, 34))
+        x = next(xs)
+        a('<Checkbox id="%s.loop" x="%d" y="%d" state="playlist.isLoop" up1="loop.up" over1="loop.over" down1="loop.down" up2="loop1.up" over2="loop1.over" down2="loop1.down" action1="playlist.setLoop(true)" action2="playlist.setLoop(false);playlist.setRepeat(true)" tooltiptext1="Loop All" tooltiptext2="Loop One"/>' % (pre, x, y))
+        a('<Checkbox id="%s.repeat" x="%d" y="%d" state="playlist.isRepeat" up1="clear" up2="loopone.up" over2="loopone.over" down2="loopone.down" action1="none" action2="playlist.setRepeat(false);playlist.setLoop(false)" tooltiptext1="" tooltiptext2="Loop Off"/>' % (pre, x, y))
+        a('<Checkbox id="%s.random" x="%d" y="%d" state="playlist.isRandom" up1="random.up" over1="random.over" down1="random.down" up2="random1.up" over2="random1.over" down2="random1.down" action1="playlist.setRandom(true)" action2="playlist.setRandom(false)" tooltiptext1="Shuffle" tooltiptext2="Shuffle Off"/>' % (pre, next(xs), y))
+        if not fullscreen:
+            a('<Checkbox id="%s.pl" x="%d" y="%d" state="plwin.isVisible" up1="playlist0.up" over1="playlist0.over" down1="playlist0.down" up2="playlist1.up" over2="playlist1.over" down2="playlist1.down" action1="plwin.show()" action2="plwin.hide()" tooltiptext1="Show Playlist" tooltiptext2="Hide Playlist"/>' % (pre, next(xs), y))
+        x = next(xs)
+        b("open", x, "open", "dialogs.file()", "Open Media")
+        a('<Image id="%s.sep2" x="%d" y="%d" image="sep"/>' % (pre, x + 39, y + 5))
         if fullscreen:
-            b("fs", 174, "unfullscreen", "vlc.fullscreen()", "Leave Fullscreen")
+            b("fs", x + 46, "unfullscreen", "vlc.fullscreen()", "Leave Fullscreen")
         else:
-            b("fs", 174, "fullscreen", "vlc.fullscreen()", "Fullscreen")
-            a('<Checkbox id="%s.pl" x="208" y="%d" state="plwin.isVisible" up1="playlist0.up" over1="playlist0.over" down1="playlist0.down" up2="playlist1.up" over2="playlist1.over" down2="playlist1.down" action1="plwin.show()" action2="plwin.hide()" tooltiptext1="Show Playlist" tooltiptext2="Hide Playlist"/>' % (pre, y))
-        b("open", 242, "open", "dialogs.file()", "Open Media")
-        a('<Image id="%s.sep2" x="281" y="%d" image="sep"/>' % (pre, y + 5))
-        a('<Checkbox id="%s.loop" x="288" y="%d" state="playlist.isLoop" up1="loop.up" over1="loop.over" down1="loop.down" up2="loop1.up" over2="loop1.over" down2="loop1.down" action1="playlist.setLoop(true)" action2="playlist.setLoop(false);playlist.setRepeat(true)" tooltiptext1="Loop All" tooltiptext2="Loop One"/>' % (pre, y))
-        a('<Checkbox id="%s.repeat" x="288" y="%d" state="playlist.isRepeat" up1="clear" up2="loopone.up" over2="loopone.over" down2="loopone.down" action1="none" action2="playlist.setRepeat(false);playlist.setLoop(false)" tooltiptext1="" tooltiptext2="Loop Off"/>' % (pre, y))
-        a('<Checkbox id="%s.random" x="322" y="%d" state="playlist.isRandom" up1="random.up" over1="random.over" down1="random.down" up2="random1.up" over2="random1.over" down2="random1.down" action1="playlist.setRandom(true)" action2="playlist.setRandom(false)" tooltiptext1="Shuffle" tooltiptext2="Shuffle Off"/>' % (pre, y))
+            b("fs", x + 46, "fullscreen", "vlc.fullscreen()", "Fullscreen")
         rr = '' if fullscreen else R
         a('<Checkbox id="%s.mute" x="%d" y="%d" state="vlc.isMute" up1="volume.up" over1="volume.over" down1="volume.down" up2="mute1.up" over2="mute1.over" down2="mute1.down" action1="vlc.mute()" action2="vlc.mute()" tooltiptext1="Mute" tooltiptext2="Unmute" %s/>' % (pre, width - 140, y, rr))
         vol = "fvol" if fullscreen else "vol"
