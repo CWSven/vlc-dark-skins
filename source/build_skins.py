@@ -42,6 +42,79 @@ SKINS = [
     dict(name="Night Drive",  bg0="#06040b", bg1="#1a0f1f", bg2="#100915", line="#3d1f3a", fg="#ffe9e0", dim="#b8899a", acc="#ff6b3d", acc2="#ff2bd6", glow=True),
 ]
 
+
+def tinted(name, acc, acc2, glow=True, sat=0.35):
+    """A dark palette tinted towards the accent's hue."""
+    import colorsys
+    h = colorsys.rgb_to_hls(*[int(acc[i:i + 2], 16) / 255 for i in (1, 3, 5)])[0]
+    c = lambda l, s: "#%02x%02x%02x" % tuple(round(v * 255) for v in colorsys.hls_to_rgb(h, l, s))
+    return dict(name=name, bg0=c(0.025, sat), bg1=c(0.10, sat * 0.85), bg2=c(0.065, sat * 0.85), line=c(0.20, sat),
+                fg=c(0.90, 0.45), dim=c(0.60, 0.18), acc=acc, acc2=acc2, glow=glow)
+
+
+SKINS += [
+    tinted("Ember",          "#ff7961", "#ffb74d"),
+    tinted("Sunset",         "#ffb74d", "#ff4fd8"),
+    tinted("Gold",           "#ffd54f", "#ffb000", glow=False),
+    tinted("Amber Terminal", "#ffb000", "#ffd54f", sat=0.6),
+    tinted("Copper",         "#e8a27a", "#ff7961", glow=False, sat=0.25),
+    tinted("Rose",           "#f8a5c2", "#ce93d8", glow=False),
+    tinted("Bubblegum",      "#ff8ad8", "#8fd3ff"),
+    tinted("Hot Magenta",    "#ff00aa", "#ff6bd6"),
+    tinted("Plasma",         "#e040fb", "#00e5ff"),
+    tinted("Orchid",         "#da70d6", "#a970ff", glow=False),
+    tinted("Lavender Haze",  "#b9a7ff", "#f0c6ff", glow=False),
+    tinted("Indigo",         "#5c6bff", "#a970ff"),
+    tinted("Electric Blue",  "#2979ff", "#00e5ff"),
+    tinted("Cobalt",         "#3d8bff", "#8c9eff", glow=False),
+    tinted("Azure",          "#4fc3ff", "#a5d8ff"),
+    tinted("Ice",            "#d6f2ff", "#8fd3ff", glow=False, sat=0.3),
+    tinted("Turquoise",      "#1de9b6", "#00b3ff"),
+    tinted("Teal Noir",      "#26c6da", "#64ffda", glow=False),
+    tinted("Lagoon",         "#00bfa5", "#c6ff00"),
+    tinted("Emerald",        "#00e676", "#64ffda"),
+    tinted("Mint",           "#98ffcc", "#a5d8ff", glow=False),
+    tinted("Acid",           "#b6ff00", "#ff2bd6"),
+    tinted("Radioactive",    "#76ff03", "#fcee0a"),
+    tinted("Tangerine",      "#ff9100", "#ff2bd6"),
+    tinted("Lava",           "#ff3d00", "#ffb000"),
+    tinted("Blood Moon",     "#d50032", "#7a3cff"),
+    tinted("Cherry Neon",    "#ff1744", "#ff4fd8"),
+    tinted("Pink Lemonade",  "#ff80ab", "#fcee0a"),
+    tinted("Deep Purple",    "#9c27ff", "#3dd6ff"),
+    tinted("Steel",          "#b0bec5", "#eceff1", glow=False, sat=0.12),
+]
+
+COLS = 5   # cheat sheet columns
+
+
+def ordered():
+    """Skins in cheat-sheet reading order, numbered.
+
+    Colour runs red -> orange -> yellow -> green -> cyan -> blue -> violet -> pink
+    along the grid's top-left to bottom-right diagonals, so similar colours sit
+    on the same bottom-left to top-right diagonal. The light neutrals start at
+    the top left and Pure Black ends at the bottom right.
+    """
+    import colorsys
+    def key(p):
+        r, g, b = [int(p["acc"][i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        h, l, sat = colorsys.rgb_to_hls(r, g, b)
+        if p["name"] == "Pure Black":
+            return (2, 0, 0)
+        if sat < 0.25:                       # neutrals first, lightest first
+            return (0, -l, 0)
+        return (1, round(((h * 360 + 20) % 360) / 6), -l)   # hue (from red), lighter first on ties
+    seq = sorted(SKINS, key=key)
+    rows = -(-len(seq) // COLS)
+    cells = sorted(((r, c) for r in range(rows) for c in range(COLS)), key=lambda rc: (rc[0] + rc[1], rc[0]))[:len(seq)]
+    grid = {cell: p for cell, p in zip(cells, seq)}
+    out = []
+    for n, cell in enumerate(sorted(grid), 1):
+        p = dict(grid[cell]); p["num"] = n; p["file"] = "%02d %s" % (n, p["name"]); out.append(p)
+    return out
+
+
 W, H, TB, CP = 720, 460, 30, 78           # main window size, title bar, control panel
 SW = W - 140                                # seek bar width
 FW = 700; FSW = FW - 140                    # fullscreen controller width, its seek width
@@ -497,7 +570,7 @@ class Skin:
     def build(self, out_dir):
         self.assets()
         xml = self.theme_xml()
-        fname = os.path.join(out_dir, "%s.vlt" % self.p["name"])
+        fname = os.path.join(out_dir, "%s.vlt" % self.p.get("file", self.p["name"]))
         with tarfile.open(fname, "w:gz") as t:
             def put(arc, data):
                 ti = tarfile.TarInfo(arc); ti.size = len(data); ti.mtime = 0
@@ -513,7 +586,7 @@ class Skin:
 
 if __name__ == "__main__":
     want = sys.argv[1:]
-    for p in SKINS:
-        if want and p["name"] not in want:
+    for p in ordered():
+        if want and p["name"] not in want and p["file"] not in want:
             continue
         print(Skin(p).build(OUT))
