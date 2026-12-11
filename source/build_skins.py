@@ -115,6 +115,7 @@ def ordered():
     return out
 
 
+EDGE = 5                                    # width of the grab-to-resize edges
 W, H, TB, CP = 720, 460, 30, 78           # main window size, title bar, control panel
 SW = W - 140                                # seek bar width
 FW = 700; FSW = FW - 140                    # fullscreen controller width, its seek width
@@ -383,6 +384,13 @@ class Skin:
         d = ImageDraw.Draw(pn)
         d.line([(0, 0), (W, 0)], fill=rgb(p["line"]))  # same hairline as under the title bar
         self.add("panel", pn)
+        # resize edges: opaque copies of what is underneath (Skins2 can only
+        # resize from the right and bottom edges)
+        self.add("edgetb", tb.crop((W - EDGE, 0, W, TB)))
+        self.add("edgev", Image.new("RGBA", (EDGE, 16), rgb(p["bg0"])))
+        self.add("edgecp", pn.crop((W - EDGE, 0, W, CP)))
+        self.add("edges", pn.crop((0, CP - EDGE, W, CP)))
+        self.add("edgefs", pn.crop((0, 44 - EDGE, W, 44)))   # playlist footer is 44 px tall
         self.add("sep", Image.new("RGBA", (1, 20), rgb(p["line"])))
         # resize grip: three dotted diagonals
         g = Image.new("RGBA", (16, 16), (0, 0, 0, 0)); gd = ImageDraw.Draw(g)
@@ -512,6 +520,7 @@ class Skin:
                 a('<Button id="%s.close" x="%d" y="4" up="sysclose.up" over="sysclose.over" down="sysclose.down" action="vlc.quit()" tooltiptext="Quit VLC" %s/>' % (pre, w - 36, R))
             else:
                 a('<Button id="%s.close" x="%d" y="4" up="sysclose.up" over="sysclose.over" down="sysclose.down" action="%s.hide()" tooltiptext="Close" %s/>' % (pre, w - 36, win, R))
+            a('<Image id="%s.tbE" x="%d" y="0" image="edgetb" action="resizeE" %s/>' % (pre, w - EDGE, R))
             a('</Panel>')
 
         # ---- main window
@@ -524,11 +533,14 @@ class Skin:
         a('<Panel id="m.logo" x="%d" y="%d" width="120" height="120" xkeepratio="true" ykeepratio="true">' % ((W - 120) // 2, (vh - 120) // 2))
         a('<Image id="m.logoimg" image="logo" action="move" visible="not vlc.hasVout"/>')
         a('</Panel>')
-        a('<Video id="m.video" x="0" y="0" width="%d" height="%d" autoresize="false" rightbottom="rightbottom" visible="vlc.hasVout"/>' % (W, vh))
+        a('<Video id="m.video" x="0" y="0" width="%d" height="%d" autoresize="false" rightbottom="rightbottom" visible="vlc.hasVout"/>' % (W - EDGE, vh))
+        a('<Image id="m.bodyE" x="%d" y="0" height="%d" image="edgev" resize="scale" action="resizeE" lefttop="righttop" rightbottom="rightbottom"/>' % (W - EDGE, vh))
         a('</Panel>')
         a('<Panel id="m.ctl" x="0" y="%d" width="%d" height="%d" lefttop="leftbottom" rightbottom="rightbottom">' % (H - CP, W, CP))
         a('<Image id="m.ctlbg" image="panel" resize="scale" action="move" rightbottom="righttop"/>')
         X.extend(self.controls("m", W, "seek", SW))
+        a('<Image id="m.ctlE" x="%d" y="0" image="edgecp" action="resizeE" %s/>' % (W - EDGE, R))
+        a('<Image id="m.ctlS" x="0" y="%d" image="edges" resize="scale" action="resizeS" rightbottom="righttop"/>' % (CP - EDGE))
         a('<Image id="m.grip" x="%d" y="%d" image="grip" action="resizeSE" lefttop="righttop" rightbottom="righttop"/>' % (W - 16, CP - 16))
         a('</Panel>')
         a('</Layout>')
@@ -545,11 +557,14 @@ class Skin:
         a('<Playtree id="p.tree" x="8" y="6" width="%d" height="%d" font="small" fgcolor="%s" playcolor="%s" selcolor="%s" bgcolor1="%s" bgcolor2="%s" flat="true" rightbottom="rightbottom">' % (PW - 30, bh - 12, p["fg"], p["acc"], sel, p["bg0"], mix(p["bg0"], p["bg1"], 0.6)))
         a('<Slider id="p.scroll" x="%d" y="6" points="(4,%d),(4,15)" thickness="8" up="scroll" lefttop="righttop" rightbottom="rightbottom"/>' % (PW - 18, bh - 27))
         a('</Playtree>')
+        a('<Image id="p.bodyE" x="%d" y="0" height="%d" image="edgev" resize="scale" action="resizeE" lefttop="righttop" rightbottom="rightbottom"/>' % (PW - EDGE, bh))
         a('</Panel>')
         a('<Panel id="p.foot" x="0" y="%d" width="%d" height="44" lefttop="leftbottom" rightbottom="rightbottom">' % (PH - 44, PW))
         a('<Image id="p.footbg" image="panel" resize="scale" action="move" rightbottom="righttop"/>')
         for i, (bid, act, tip) in enumerate((("add", "playlist.add()", "Add Files"), ("remove", "playlist.del()", "Remove Selected"), ("sort", "playlist.sort()", "Sort"))):
             a('<Button id="p.%s" x="%d" y="7" up="%s.up" over="%s.over" down="%s.down" action="%s" tooltiptext="%s"/>' % (bid, 8 + i * 34, bid, bid, bid, act, tip))
+        a('<Image id="p.footE" x="%d" y="0" image="edgecp" action="resizeE" %s/>' % (PW - EDGE, R))
+        a('<Image id="p.footS" x="0" y="%d" image="edgefs" resize="scale" action="resizeS" rightbottom="righttop"/>' % (44 - EDGE))
         a('<Image id="p.grip" x="%d" y="28" image="grip" action="resizeSE" lefttop="righttop" rightbottom="righttop"/>' % (PW - 16))
         a('</Panel>')
         a('</Layout>')
