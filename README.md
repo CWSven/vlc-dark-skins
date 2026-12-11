@@ -1,6 +1,6 @@
 # VLC Dark Skins
 
-50 dark skins for **VLC 3** (Skins2 `.vlt` format), with cyan, violet, purple, neon and more accents. They keep a layout close to VLC's normal window, so nothing moves around: title bar with the VLC menu, video in the main window, seek bar, the usual controls, and volume.
+50 dark skins plus 24 seasonal ones for **VLC 3** (Skins2 `.vlt` format), with cyan, violet, purple, neon and more accents. They keep a layout close to VLC's normal window, so nothing moves around: title bar with the VLC menu, video in the main window, seek bar, the usual controls, and volume.
 
 ![Cheat sheet of all 50 skins](Skins%20Cheat%20Sheet.png)
 
@@ -44,13 +44,13 @@ If VLC ever gets stuck in a skin, start it once with `vlc -I qt` and change the 
 
 ## What's in each skin
 
-- **Title bar:** **≡** opens VLC's menu (Interface → Preferences, Effects and Filters, skins; Playlist; Open Media; and Audio, Video and Subtitle while something plays). On the right are minimize, maximize and quit. Double-click the title bar to maximize.
+- **Title bar:** **≡** opens VLC's menu (Interface → Preferences, Effects and Filters, skins; Playlist; Open Media; and Audio, Video and Subtitle while something plays). On the right are a keep-on-top pin, minimize, maximize and quit. Double-click the title bar to maximize.
 - **Video** plays in the main window. Double-click it to go fullscreen.
 - **Seek bar** with elapsed and total time.
 - **Controls:** Play/Pause, Previous, Stop, Next | Fullscreen, Playlist, Open Media | Loop (all → one → off), Shuffle | Mute and Volume.
 - **Playlist window** with Add, Remove and Sort.
 - **Fullscreen controller:** appears at the bottom of the screen when you move the mouse in fullscreen.
-- Resize with the grip in the bottom-right corner. All keyboard shortcuts work as usual.
+- Resize by dragging the right edge, the bottom edge or the bottom-right corner. VLC skins can't resize from the left or top. All keyboard shortcuts work as usual.
 
 VLC's own dialogs (Preferences, Open Media and the menus) keep VLC's standard look. Skins only change the player window, the playlist and the fullscreen controller.
 
@@ -109,15 +109,50 @@ VLC's own dialogs (Preferences, Open Media and the menus) keep VLC's standard lo
 | 49 | `49 Pink Lemonade.vlt` | `#ff80ab` → `#fcee0a` |
 | 50 | `50 Pure Black.vlt` | `#8fd3ff` → `#8fd3ff` |
 
+## Seasonal skins
+
+24 extra seasonal and holiday skins, two for each month, named `S01` to `S24` in calendar order. While nothing is playing, each one shows its own emblem in the middle of the player, like a snowflake, heart, shamrock, pumpkin or tree. Install them the same way as the others. They sit after the 50 colour skins in VLC's skin list.
+
+![Seasonal skins](Seasonal%20Cheat%20Sheet.png)
+
+| # | File | Month | Emblem |
+|---|------|-------|--------|
+| S01 | `S01 Winter Frost.vlt` | Jan | snowflake |
+| S02 | `S02 New Year Midnight.vlt` | Jan | burst |
+| S03 | `S03 Valentine.vlt` | Feb | heart |
+| S04 | `S04 Mardi Gras.vlt` | Feb | star |
+| S05 | `S05 Shamrock.vlt` | Mar | shamrock |
+| S06 | `S06 Spring Rain.vlt` | Mar | raindrop |
+| S07 | `S07 Easter Pastel.vlt` | Apr | egg |
+| S08 | `S08 Cherry Blossom.vlt` | Apr | blossom |
+| S09 | `S09 May Garden.vlt` | May | flower |
+| S10 | `S10 Spring Twilight.vlt` | May | moon |
+| S11 | `S11 Summer Solstice.vlt` | Jun | sun |
+| S12 | `S12 Lightning Bug.vlt` | Jun | firefly |
+| S13 | `S13 Independence Day.vlt` | Jul | burst |
+| S14 | `S14 Tropical.vlt` | Jul | wave |
+| S15 | `S15 Beach Sunset.vlt` | Aug | sunset |
+| S16 | `S16 Perseid Night.vlt` | Aug | star |
+| S17 | `S17 Harvest Moon.vlt` | Sep | moon |
+| S18 | `S18 Early Autumn.vlt` | Sep | leaf |
+| S19 | `S19 Halloween.vlt` | Oct | pumpkin |
+| S20 | `S20 Haunted Night.vlt` | Oct | bat |
+| S21 | `S21 Autumn Leaves.vlt` | Nov | leaf |
+| S22 | `S22 Thanksgiving.vlt` | Nov | acorn |
+| S23 | `S23 Christmas.vlt` | Dec | tree |
+| S24 | `S24 Hanukkah.vlt` | Dec | hexagram |
+
 ## Make your own
 
-All the skins come from `source/build_skins.py`. Each skin is one line of colours in the `SKINS` list (or a `tinted(...)` line, which derives the dark backgrounds from the accent), so you can change a colour or add a new skin there and rebuild:
+All the skins come from `source/build_skins.py`. Each skin is one line of colours in the `SKINS` list (or a `tinted(...)` line, which derives the dark backgrounds from the accent), so you can change a colour or add a new skin there and rebuild. Seasonal skins live in `source/seasonal.py`, one line each with their emblem.
+
+
 
 ```powershell
 pip install pillow
 python source/build_skins.py              # every skin, numbered in colour order
 python source/build_skins.py "Matrix"     # just one
-python source/make_cheatsheet.py          # cheat sheet + skins table (after new previews)
+python source/make_cheatsheet.py          # both cheat sheets + skins tables (after new previews)
 ```
 
 The script reads VLC's bundled FreeSans fonts from `C:\Program Files\VideoLAN\VLC\skins\fonts`, so change `VLC_FONTS` if VLC is installed somewhere else. `source/test_skin.py` opens a skin in a separate VLC instance, using a copy of your settings, plays a video and saves a screenshot.

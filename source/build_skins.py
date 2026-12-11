@@ -85,6 +85,18 @@ SKINS += [
     tinted("Steel",          "#b0bec5", "#eceff1", glow=False, sat=0.12),
 ]
 
+def seasonal():
+    """Seasonal skins in calendar order, numbered S01, S02, ..."""
+    from seasonal import SEASONAL_SPEC
+    out = []
+    for n, (name, acc, acc2, emblem, glow) in enumerate(SEASONAL_SPEC, 1):
+        p = tinted(name, acc, acc2, glow=glow); p["emblem"] = emblem
+        p["num"] = "S%02d" % n; p["file"] = "S%02d %s" % (n, name)
+        p["month"] = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()[(n - 1) // 2]
+        out.append(p)
+    return out
+
+
 COLS = 5   # cheat sheet columns
 
 
@@ -408,13 +420,17 @@ class Skin:
         n = 120 * S
         m = Image.new("L", (n, n), 0); md = ImageDraw.Draw(m)
         md.ellipse([8 * S, 8 * S, n - 8 * S, n - 8 * S], outline=255, width=4 * S)
-        md.polygon([(48 * S, 38 * S), (86 * S, 60 * S), (48 * S, 82 * S)], fill=255)
+        if p.get("emblem"):                     # seasonal skins: their emblem inside the ring
+            from seasonal import draw_emblem
+            draw_emblem(md, p["emblem"], n / 2, n / 2, 30 * S)
+        else:
+            md.polygon([(48 * S, 38 * S), (86 * S, 60 * S), (48 * S, 82 * S)], fill=255)
         m = m.resize((120, 120), Image.LANCZOS)
         logo = Image.new("RGBA", (120, 120), rgb(p["bg0"]))
         if p["glow"]:
             logo.alpha_composite(glow_of(m, p["acc"], 5, 0.5))
         col = hgrad(120, 120, p["acc"], p["acc2"])
-        col.putalpha(m.point(lambda v: v * 150 // 255))
+        col.putalpha(m.point(lambda v: v * (200 if p.get("emblem") else 150) // 255))
         logo.alpha_composite(col)
         self.add("logo", logo)
         # fullscreen controller plate
@@ -606,7 +622,7 @@ class Skin:
 
 if __name__ == "__main__":
     want = sys.argv[1:]
-    for p in ordered():
+    for p in ordered() + seasonal():
         if want and p["name"] not in want and p["file"] not in want:
             continue
         print(Skin(p).build(OUT))
