@@ -283,14 +283,44 @@ class Skin:
         self.p = p
         self.files = {}      # arc path -> PNG bytes
         self.bmps = []       # xml lines for <Bitmap>
+        self.imgs = []       # (id, image) waiting to be packed
         self.ids = set()
 
     def add(self, bid, im, frames=None):
-        buf = io.BytesIO(); im.save(buf, "PNG", optimize=True)
-        path = "img/%s.png" % bid
-        self.files[path] = buf.getvalue()
-        self.bmps.append('  <Bitmap id="%s" file="%s" alphacolor="#FF00FF"/>' % (bid, path))
+        self.ids.add(bid); self.imgs.append((bid, im.convert("RGBA")))
         return bid
+
+    def pack(self):
+        """Packs every image into a few atlas PNGs (<Bitmap> + <SubBitmap>).
+
+        VLC opens each skin image through its full media-input chain (it even
+        tries every Lua playlist script on it), so ~100 separate PNGs cost
+        ~1.5 s at startup. A handful of atlases loads almost instantly."""
+        MAXW = 1600
+        imgs = sorted(self.imgs, key=lambda t: (-t[1].height, -t[1].width))
+        sheets = []                      # [list of (bid, im, x, y)], width, height
+        cur, x, y, row_h = [], 0, 0, 0
+        for bid, im in imgs:
+            w, h = im.size
+            if x + w > MAXW:
+                x, y, row_h = 0, y + row_h + 2, 0
+            if y + h > 1600 and cur:
+                sheets.append(cur); cur, x, y, row_h = [], 0, 0, 0
+            cur.append((bid, im, x, y)); x += w + 2; row_h = max(row_h, h)
+        if cur:
+            sheets.append(cur)
+        for n, sh in enumerate(sheets):
+            W_ = max(x + im.width for _, im, x, _ in sh); H_ = max(y + im.height for _, im, _, y in sh)
+            atlas = Image.new("RGBA", (W_, H_), (0, 0, 0, 0))
+            for bid, im, x, y in sh:
+                atlas.paste(im, (x, y))
+            buf = io.BytesIO(); atlas.save(buf, "PNG", optimize=True)
+            path = "img/atlas%d.png" % n
+            self.files[path] = buf.getvalue()
+            self.bmps.append('  <Bitmap id="atlas%d" file="%s" alphacolor="#FF00FF">' % (n, path))
+            for bid, im, x, y in sh:
+                self.bmps.append('    <SubBitmap id="%s" x="%d" y="%d" width="%d" height="%d"/>' % (bid, x, y, im.width, im.height))
+            self.bmps.append('  </Bitmap>')
 
     # ---- buttons
     def btn(self, bid, icon, w=34, h=30, isz=16, active=False):
@@ -620,6 +650,7 @@ class Skin:
 
     def build(self, out_dir):
         self.assets()
+        self.pack()
         xml = self.theme_xml()
         fname = os.path.join(out_dir, "%s.vlt" % self.p.get("file", self.p["name"]))
         with tarfile.open(fname, "w:gz") as t:
